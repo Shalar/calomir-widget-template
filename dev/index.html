@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Widget preview</title>
+    <link rel="stylesheet" href="./host.css" />
+  </head>
+  <body>
+    <header>
+      <strong>Widget preview</strong>
+      <nav aria-label="Preview options">
+        <a href="?">Dark</a> · <a href="?mode=light">Light</a> · <a href="?locale=de">German</a> · <a href="?readonly=1">Read-only</a>
+      </nav>
+    </header>
+    <section class="frame-card">
+      <h2 id="title"></h2>
+      <iframe id="widget" title="Widget" sandbox="allow-scripts"></iframe>
+    </section>
+    <pre id="log" aria-label="Messages"></pre>
+    <script type="module" src="./host.ts"></script>
+  </body>
+</html>

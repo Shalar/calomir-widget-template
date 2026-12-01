@@ -1,0 +1,28 @@
+# Publishes a release: pushing a tag v<version> that matches manifest.json's version builds the package and
+# attaches the zip to a GitHub release, ready for admins to download and upload in Calomir.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+          cache: npm
+      - name: The tag must match manifest.json
+        run: test "v$(node -p "require('./manifest.json').version")" = "${GITHUB_REF_NAME}"
+      - run: npm ci
+      - run: npm run check
+      - name: GitHub release with the package
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release create "${GITHUB_REF_NAME}" ./*.zip --verify-tag --generate-notes --title "${GITHUB_REF_NAME}"

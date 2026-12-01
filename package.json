@@ -1,0 +1,26 @@
+{
+  "name": "my-calomir-widget",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A Calomir widget, started from Shalar/calomir-widget-template.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "build": "vite build",
+    "package": "node scripts/package.mjs",
+    "check": "npm run typecheck && npm run build && npm run package"
+  },
+  "dependencies": {
+    "@diademwom/calomir-widget-sdk": "^1.0.0"
+  },
+  "devDependencies": {
+    "fflate": "0.8.3",
+    "typescript": "6.0.3",
+    "vite": "8.3.8"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

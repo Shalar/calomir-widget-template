@@ -1,0 +1,15 @@
+{
+  "sdk": 1,
+  "id": "greeting",
+  "version": "1.0.0",
+  "title": "Greeting",
+  "description": "An example widget: greets the viewer with a message the admin chooses. Replace it with your own.",
+  "services": {},
+  "settings": [
+    { "type": "text", "key": "message", "label": "Message", "maxLength": 200, "default": "Welcome home." },
+    { "type": "enum", "key": "style", "label": "Style", "options": ["plain", "card"], "default": "card" },
+    { "type": "boolean", "key": "showTime", "label": "Show the time", "default": true }
+  ],
+  "actions": [],
+  "ui": { "entry": "index.html", "minHeight": 80 }
+}
