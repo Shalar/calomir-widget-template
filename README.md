@@ -32,6 +32,7 @@ The preview's links switch between dark and light, German, and read-only (as for
   "sdk": 1,
   "id": "greeting",
   "version": "1.0.0",
+  "requires": { "calomir": "1.1.0-alpha.4" },
   "title": "Greeting",
   "description": "What it shows; admins read this before installing.",
   "services": {},
@@ -41,13 +42,19 @@ The preview's links switch between dark and light, German, and read-only (as for
 }
 ```
 
+- **`requires`:** the oldest Calomir your widget works with. Calomir refuses to install it on an older version, and says which one it needs. Pre-releases count as older than their release: `1.1.0` isn't met by `1.1.0-rc.1`. Calomir before 1.1.0-alpha.4 doesn't know this field and refuses any manifest that has it.
 - **`settings`:** fields admins fill in when they add the widget. Your UI gets their values in `host.init.settings`.
   - `number`: needs `min`, `max` and `default`.
   - `boolean`: needs `default`.
   - `text`: needs `maxLength` and `default`.
   - `enum`: needs `options` and `default`.
-  - `services`: service entries admins add, each with a name, its address and the secret to use. Calomir keeps the addresses and secrets; your UI only sees `{ id, name, kind }`.
-- **`services`:** the kinds of service the widget talks to, keyed by name. Each gives a `label`, the `secretHeader` Calomir puts the API key in, and optionally a `testPath` for the admin's **Test** button.
+  - `services`: service entries admins add, each with a name, its address and its secret. Calomir keeps the addresses and secrets; your UI only sees `{ id, name, kind }`.
+- **`services`:** the kinds of service the widget talks to, keyed by name. Each gives a `label`, the `secret` it needs to sign in, and optionally a `testPath` (a GET) for the admin's **Test** button.
+  - The `secret` says what admins enter and how Calomir sends it. Its `label` and `help` (both optional) shape the field admins type it into, e.g. `"label": "API key", "help": "In Sonarr: Settings → General → API Key"`.
+  - `"type": "key"`: one value, sent in `header`. `format` wraps it, with `{secret}` exactly once: `"Bearer {secret}"`, or Jellyfin's `"MediaBrowser Token=\"{secret}\""`.
+  - `"type": "login"`: a username and password, sent as HTTP Basic authentication.
+  - `"type": "address"`: the secret is a private address Calomir fetches itself, such as a calendar subscription link (for `format: "ics"` actions only).
+  - Admins enter the secret next to the service in your widget's settings, or choose a saved one of the same type. Calomir only ever sends it to that service's address.
 - **`actions`:** the only calls the widget can make. Each names:
   - its `service` kind;
   - `access`: `read` (a GET) or `write` (POST, PUT, PATCH or DELETE). Write is never allowed for visitors.
@@ -67,20 +74,24 @@ Calomir's [docs/widgets.md](https://github.com/Shalar/Calomir/blob/main/docs/wid
 1. **Declare the service and the call in `manifest.json`:**
    ```json
    "services": {
-     "uptime": { "label": "Uptime Kuma", "secretHeader": "Authorization", "testPath": "/api/status-page/heartbeat/main" }
+     "sonarr": {
+       "label": "Sonarr",
+       "secret": { "type": "key", "label": "API key", "help": "In Sonarr: Settings → General → API Key", "header": "X-Api-Key" },
+       "testPath": "/api/v3/system/status"
+     }
    },
    "settings": [
-     { "type": "services", "key": "services", "label": "Uptime Kuma", "kinds": ["uptime"], "min": 1, "max": 3 }
+     { "type": "services", "key": "services", "label": "Sonarr", "kinds": ["sonarr"], "min": 1, "max": 3 }
    ],
    "actions": [
-     { "name": "status", "service": "uptime", "method": "GET", "path": "/api/status-page/heartbeat/main", "fields": ["heartbeatList"], "cacheSeconds": 30 }
+     { "name": "queue", "service": "sonarr", "method": "GET", "path": "/api/v3/queue", "fields": ["records.title", "records.status"], "cacheSeconds": 30 }
    ]
    ```
 2. **Call it from the UI** with a service the admin configured:
    ```ts
    const service = host.init.services[0];
    if (service !== undefined) {
-     const data = await host.call<{ heartbeatList: unknown }>("status", service.id);
+     const data = await host.call<{ records?: { title?: string; status?: string }[] }>("queue", service.id);
    }
    ```
 3. **Give the preview something to answer with,** in `dev/mock-calls.ts`: add the action to `MOCK_CALLS` and a sample service to `MOCK_SERVICES`.
