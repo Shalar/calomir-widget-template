@@ -49,12 +49,17 @@ The preview's links switch between dark and light, German, and read-only (as for
   - `text`: needs `maxLength` and `default`.
   - `enum`: needs `options` and `default`.
   - `services`: service entries admins add, each with a name, its address and its secret. Calomir keeps the addresses and secrets; your UI only sees `{ id, name, kind }`.
-- **`services`:** the kinds of service the widget talks to, keyed by name. Each gives a `label`, the `secret` it needs to sign in, and optionally a `testPath` (a GET) for the admin's **Test** button.
-  - The `secret` says what admins enter and how Calomir sends it. Its `label` and `help` (both optional) shape the field admins type it into, e.g. `"label": "API key", "help": "In Sonarr: Settings → General → API Key"`.
-  - `"type": "key"`: one value, sent in `header`. `format` wraps it, with `{secret}` exactly once: `"Bearer {secret}"`, or Jellyfin's `"MediaBrowser Token=\"{secret}\""`.
-  - `"type": "login"`: a username and password, sent as HTTP Basic authentication.
-  - `"type": "address"`: the secret is a private address Calomir fetches itself, such as a calendar subscription link (for `format: "ics"` actions only).
-  - Admins enter the secret next to the service in your widget's settings, or choose a saved one of the same type. Calomir only ever sends it to that service's address.
+- **`services`:** the kinds of service the widget talks to, keyed by name. Each gives:
+  - `label`: what admins see ("Sonarr").
+  - `service` (optional): which service it is, as a lowercase name shared with other widgets (`"sonarr"`, `"home-assistant"`); without it, the kind's name lowercased. A saved secret is for a service and a type, so every widget declaring `sonarr` with a `key` can use the same Sonarr key: use the same name as other widgets for the same product.
+  - `secret`: what admins enter and how Calomir sends it. Its `label` and `help` (both optional) shape the form, e.g. `"label": "API key", "help": "In Sonarr: Settings → General → API Key"`.
+    - `"type": "key"`: one value, sent in `header` (or, for services that only take it that way, in the query parameter named by `query`). `format` wraps it, with `{secret}` exactly once: `"Bearer {secret}"`, or Jellyfin's `"MediaBrowser Token=\"{secret}\""`.
+    - `"type": "login"`: a username and password, sent as HTTP Basic authentication, or through a sign-in `session` (see Calomir's docs).
+    - `"type": "template"`: the secret is an address the admin gives, with `{1}`, `{2}`… filled from the values your `fields` name (`"fields": [{ "label": "Location", "list": true }, { "label": "API key" }]`; one field may be a list, and each widget entry picks one of its values). With no `fields` it's a plain address: a private calendar link, or a public site such as a weather API.
+  - `url`: the address the widget takes. `"base"`: a service's base address that your actions add their paths to (`http://sonarr.lan:8989`). `"full"`: an address read as it is, with empty action paths (a Home Assistant calendar's `https://ha.lan:8123/api/calendars/calendar.family`). Required for a key or login; a template defaults to `"full"`.
+  - `testPath`: a GET answered with JSON that shows whether the secret works. Every secret is tested before it's saved, so each service needs a `testPath` or a read action with no path parameters, which Calomir calls with safe values instead. A package with a service that has neither is refused.
+  - Admins enter a new secret in a **New secret** dialog that tests it before saving, or choose a saved one for the same service and type. Calomir only ever sends it to the addresses that secret allows.
+  - Widgets with services need Calomir 1.1.0-alpha.9 or later for this shape: set `"requires": { "calomir": "1.1.0-alpha.9" }`.
 - **`actions`:** the only calls the widget can make. Each names:
   - its `service` kind;
   - `access`: `read` (a GET) or `write` (POST, PUT, PATCH or DELETE). Write is never allowed for visitors.
@@ -67,7 +72,7 @@ The preview's links switch between dark and light, German, and read-only (as for
   - `minHeight`: in pixels.
   - `wide`: `true` to take Home's full width, as a calendar does.
 
-Calomir's [docs/widgets.md](https://github.com/Shalar/Calomir/blob/main/docs/widgets.md) is the full reference, including tag-based scope filters.
+Calomir's [docs/widgets.md](https://github.com/Shalar/Calomir/blob/main/docs/widgets.md) is the full reference, including sign-in sessions, response formats (feeds, XML, metrics, images, status checks) and tag-based scope filters.
 
 ## Reading data from a service
 
@@ -77,6 +82,7 @@ Calomir's [docs/widgets.md](https://github.com/Shalar/Calomir/blob/main/docs/wid
      "sonarr": {
        "label": "Sonarr",
        "secret": { "type": "key", "label": "API key", "help": "In Sonarr: Settings → General → API Key", "header": "X-Api-Key" },
+       "url": "base",
        "testPath": "/api/v3/system/status"
      }
    },
