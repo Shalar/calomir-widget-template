@@ -61,6 +61,7 @@ The preview's links switch between dark and light, German, and read-only (as for
   - Admins enter a new secret in a **New secret** dialog that tests it before saving, or choose a saved one for the same service and type. Calomir only ever sends it to the addresses that secret allows.
   - `userSignIn: true` when each person should sign in themselves (their own login or key, in Calomir's Sign in dialog) and act as themselves, as in Seerr: the admin then gives only the address. Until someone signs in, the service's `init.services` entry says `signIn: "needed"`. `signInFlow` (`plex` or `jellyfin`) lets them sign in at the service instead of typing a key, and `whoAmI` links their account on the widget's other services (their Plex account on Tautulli).
   - Widgets with services need Calomir 1.1.0-alpha.9 or later for this shape: set `"requires": { "calomir": "1.1.0-alpha.9" }`.
+- **`storage`** and **`sharedStorage`** (optional): data kept for each signed-in viewer, or for everyone who sees the widget (`host.storage`, `host.sharedStorage`).
 - **`actions`:** the only calls the widget can make. Each names:
   - its `service` kind;
   - `access`: `read` (a GET, or a POST, `PROPFIND` or `REPORT` with a fixed body) or `write` (any method). Write is never allowed for visitors.
