@@ -66,13 +66,13 @@ The preview's links switch between dark and light, German, and read-only (as for
   - `method` and a fixed `path`;
   - the `query` parameters it accepts: `datetime`, `boolean`, `integer` with `min`/`max`, `enum` with `values`, or `fixed` with a `value`;
   - the response `fields` to keep (everything else is dropped);
-  - optionally `cacheSeconds` and a per-group `scope` filter.
+  - optionally `cacheSeconds`, per-group data `filters` (Calomir 1.1.0-alpha.10 or later), and `people`, for answers that name people (who sees whose names is set per group).
 - **`ui`:**
   - `entry`: the page.
   - `minHeight`: in pixels.
   - `wide`: `true` to take Home's full width, as a calendar does.
 
-Calomir's [docs/widgets.md](https://github.com/Shalar/Calomir/blob/main/docs/widgets.md) is the full reference, including sign-in sessions, response formats (feeds, XML, metrics, images, status checks) and tag-based scope filters.
+Calomir's [docs/widgets.md](https://github.com/Shalar/Calomir/blob/main/docs/widgets.md) is the full reference, including sign-in sessions, response formats (feeds, XML, metrics, images, status checks), data filters and people views.
 
 ## Reading data from a service
 
