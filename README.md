@@ -62,10 +62,11 @@ The preview's links switch between dark and light, German, and read-only (as for
   - Widgets with services need Calomir 1.1.0-alpha.9 or later for this shape: set `"requires": { "calomir": "1.1.0-alpha.9" }`.
 - **`actions`:** the only calls the widget can make. Each names:
   - its `service` kind;
-  - `access`: `read` (a GET) or `write` (POST, PUT, PATCH or DELETE). Write is never allowed for visitors.
+  - `access`: `read` (a GET, or a POST, `PROPFIND` or `REPORT` with a fixed body) or `write` (any method). Write is never allowed for visitors.
   - `method` and a fixed `path`;
-  - the `query` parameters it accepts: `datetime`, `boolean`, `integer` with `min`/`max`, `enum` with `values`, or `fixed` with a `value`;
+  - the `query` parameters it accepts: `datetime`, `boolean`, `integer` with `min`/`max`, `enum` with `values`, `id`, `ids`, `text` (a search term), or `fixed` with a `value`;
   - the response `fields` to keep (everything else is dropped);
+  - for JSON-RPC, XML-RPC, SOAP or WebDAV services, `inputs` placed inside a fixed JSON body or an `xml` document, and fixed `headers`; `ids` takes several ids at once;
   - optionally `cacheSeconds`, per-group data `filters` (Calomir 1.1.0-alpha.10 or later), and `people`, for answers that name people (who sees whose names is set per group).
 - **`ui`:**
   - `entry`: the page.
