@@ -38,7 +38,7 @@ The preview's links switch between dark and light, German, and read-only (as for
   "services": {},
   "settings": [ … ],
   "actions": [ … ],
-  "ui": { "entry": "index.html", "minHeight": 80, "wide": false }
+  "ui": { "entry": "index.html", "minHeight": 80, "width": "normal" }
 }
 ```
 
@@ -70,10 +70,13 @@ The preview's links switch between dark and light, German, and read-only (as for
   - the response `fields` to keep (everything else is dropped);
   - for JSON-RPC, XML-RPC, SOAP or WebDAV services, `inputs` placed inside a fixed JSON body or an `xml` document, and fixed `headers`; `ids` takes several ids at once;
   - optionally `cacheSeconds`, per-group data `filters` (Calomir 1.1.0-alpha.10 or later), and `people`, for answers that name people (who sees whose names is set per group).
-- **`ui`:**
+- **`ui`:** the widget's frame on Home.
   - `entry`: the page.
-  - `minHeight`: in pixels.
-  - `wide`: `true` to take Home's full width, as a calendar does.
+  - `minHeight`: the height in pixels it starts at, before it reports its own.
+  - `width` (optional): the room it would like: `"normal"` (one column, the default), `"wide"` (two) or `"full"` (the whole row, for a month grid or a row of posters). Home fits as many columns as the screen allows and caps the width at those, so a phone always has one column.
+  - `widthBy` (optional): a width per option of one `enum` setting, e.g. `{ "setting": "view", "widths": { "month": "full", "list": "normal" } }`; other options use `width`.
+  - `maxHeight` (optional, 120–4000 pixels): where it stops growing. Taller content scrolls inside the widget on desktops and tablets, and folds behind **Show more** on phones.
+  - Admins can override the width and maximum height per widget. `width`, `widthBy` and `maxHeight` need Calomir 1.1.0-alpha.14 (set `requires` to match); older manifests' `"wide": true` still means full width.
 
 Calomir's [docs/widgets.md](https://github.com/Shalar/Calomir/blob/main/docs/widgets.md) is the full reference, including sign-in sessions, response formats (feeds, XML, metrics, images, status checks), data filters and people views.
 
@@ -125,6 +128,7 @@ Calomir adds the secret to the request itself, sends it only to the addresses th
 - **Building the page:** use DOM methods and `textContent`, never HTML strings, for anything that comes from settings or services.
 - **Read-only:** `host.init.readonly` is `true` whenever the viewer may not change data. That's always the case for signed-out visitors and for groups without write access, and for everyone if your manifest has no `write` actions. Show controls that change data only when it's `false`; Calomir refuses those calls anyway.
 - **Language:** `host.init.locale` is the viewer's language. `ui/strings.ts` shows one way to translate.
+- **Room:** `host.onSize(({ width, band }) => …)` (SDK 1.3.0) reports the frame's size now and whenever it changes. `band` is `"narrow"` (one column, and always on a phone), `"medium"` (from 560px) or `"wide"` (from 960px): lay out for the room you get, e.g. a list when narrow and a grid when wide. `ui/main.ts` sets it as `data-band` for the styles. In the dev host, try `?width=360` or `?width=1200`.
 
 ## Installing it in Calomir
 

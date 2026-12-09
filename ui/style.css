@@ -12,3 +12,5 @@ p { margin: 0 0 6px; }
 .hello { font-weight: 650; }
 .message { color: var(--color-text-secondary, #bbb); overflow-wrap: anywhere; }
 .time { color: var(--color-accent, #f35); font-variant-numeric: tabular-nums; }
+/* More room (host.onSize sets data-band): a bigger message. */
+main[data-band="medium"] .message, main[data-band="wide"] .message { font-size: 1.15em; }

@@ -1,7 +1,8 @@
 /**
  * A stand-in for Calomir while you develop: it loads the widget in the same kind of sandboxed iframe, answers
  * "ready" with start-up data built from manifest.json (the settings' defaults), answers "call" from
- * dev/mock-calls.ts, and sizes the frame on "resize". URL options: ?mode=light, ?locale=de, ?readonly=1.
+ * dev/mock-calls.ts, and sizes the frame on "resize". URL options: ?mode=light, ?locale=de, ?readonly=1, and
+ * ?width=360 (the frame's width in pixels, to try host.onSize's bands).
  * Real Calomir also checks every call against the manifest and filters the data per viewer; test in Calomir too.
  */
 import type { HostMessage, WidgetMessage } from "@diademwom/calomir-widget-sdk";
@@ -27,6 +28,10 @@ for (const field of manifest.settings as { type: string; key: string; default?: 
 }
 
 const frame = document.getElementById("widget") as HTMLIFrameElement;
+const width = Number(params.get("width"));
+if (Number.isFinite(width) && width > 0) {
+  frame.closest<HTMLElement>(".frame-card")?.style.setProperty("max-width", `${String(width)}px`);
+}
 const log = document.getElementById("log") as HTMLPreElement;
 (document.getElementById("title") as HTMLElement).textContent = manifest.title;
 frame.style.minHeight = `${String(manifest.ui.minHeight)}px`;

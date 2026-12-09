@@ -42,6 +42,9 @@ async function main(): Promise<void> {
     // e.g. root.append(aButtonThatCallsAWriteAction);
   }
 
+  // How much room the widget has (one column, two, the whole row; a phone is always narrow): style.css uses it.
+  host.onSize(({ band }) => { root.dataset["band"] = band; });
+
   root.setAttribute("aria-busy", "false");
   host.autoResize(); // keeps the frame as tall as the content
 }
