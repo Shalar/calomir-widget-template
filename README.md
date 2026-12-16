@@ -70,7 +70,10 @@ The preview's links switch between dark and light, German, and read-only (as for
   - the response `fields` to keep, as the answer's keys joined by `.` (any key without a dot; everything else is dropped);
   - for JSON-RPC, XML-RPC, SOAP or WebDAV services, `inputs` placed inside a fixed JSON body or an `xml` document, and fixed `headers`;
   - optionally `cacheSeconds`, per-group data `filters`, and `people`, for answers that name people (who sees whose names is set per group).
+  - a camera: `"format": "media"` (Calomir 1.1.0-alpha.16) makes the call answer with an address for an `<img src>` that shows the camera live (an MJPEG stream, or a camera giving single images), relayed by Calomir with only image frames, at most `maxFps` a second. Ask for a new address every 10 minutes or so.
+  - Field names with a dot inside a key are written `a\.b`.
   - This shape needs Calomir 1.1.0-alpha.15: set `"requires": { "calomir": "1.1.0-alpha.15" }`. Calomir's [docs/widgets.md](https://github.com/Shalar/Calomir/blob/main/docs/widgets.md) has every detail.
+- **`streams`** (optional, Calomir 1.1.0-alpha.16, SDK 1.4.0): live updates for services that push changes over a WebSocket or server-sent events. Calomir keeps the connection, tells the widget only that some of its read actions changed (`host.live(stream, service, listener)`), and the widget calls them again. Keep a slow poll as a fallback.
 - **`ui`:** the widget's frame on Home.
   - `entry`: the page.
   - `minHeight`: the height in pixels it starts at, before it reports its own.
