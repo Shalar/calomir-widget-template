@@ -62,21 +62,22 @@ The preview's links switch between dark and light, German, and read-only (as for
   - `userSignIn: true` when each person should sign in themselves (their own login or key, in Calomir's Sign in dialog) and act as themselves, as in Seerr: the admin then gives only the address. Until someone signs in, the service's `init.services` entry says `signIn: "needed"`. `signInFlow` (`plex`, `jellyfin` or `oauth` with its `oauth` endpoints and scopes) lets them sign in at the service instead of typing a key, and `whoAmI` links their account on the widget's other services (their Plex account on Tautulli).
   - Widgets with services need Calomir 1.1.0-alpha.9 or later for this shape: set `"requires": { "calomir": "1.1.0-alpha.9" }`.
 - **`storage`** and **`sharedStorage`** (optional): data kept for each signed-in viewer, or for everyone who sees the widget (`host.storage`, `host.sharedStorage`).
-- **`actions`:** the only calls the widget can make. Each names:
+- **`actions`:** the only calls the widget can make. Calomir works out from them what the widget may do and shows it to the admin before approving; a new version that asks for nothing more keeps its approval. Each names:
   - its `service` kind;
-  - `access`: `read` (a GET, or a POST, `PROPFIND` or `REPORT` with a fixed body) or `write` (any method). Write is never allowed for visitors.
-  - `method` and a fixed `path`;
-  - the `query` parameters it accepts: `datetime`, `boolean`, `integer` with `min`/`max`, `enum` with `values`, `id`, `ids`, `text` (a search term), or `fixed` with a `value`;
-  - the response `fields` to keep (everything else is dropped);
-  - for JSON-RPC, XML-RPC, SOAP or WebDAV services, `inputs` placed inside a fixed JSON body or an `xml` document, and fixed `headers`; `ids` takes several ids at once;
-  - optionally `cacheSeconds`, per-group data `filters` (Calomir 1.1.0-alpha.10 or later), and `people`, for answers that name people (who sees whose names is set per group).
+  - `access`: `read` or `write`. A read is a GET (or a WebDAV `PROPFIND` or `REPORT`), or a POST whose body the widget only picks within bounds (JSON-RPC reads). Anything that changes data is a write, which only groups allowed to change data can use, never visitors.
+  - `method` and a fixed `path`, spelled as the service does (`/v1/items:batchGet`), with `{name}` where a `pathParams` value goes: an `id`, a `name` (any text, one segment: `Benchy 0.2mm.gcode`) or a relative `path` (`parts/.thumbs/x.png`);
+  - the `query` and `body` values it takes, named as the service names them (`filter[status]`): `datetime`, `boolean`, `integer` and `number` (with `min`/`max`), `enum`, `id`, `ids`, `text`, `names`, `keys` (names that become parameters or JSON keys, such as Moonraker's objects to read), `object` (JSON the widget builds), or `fixed`;
+  - the response `fields` to keep, as the answer's keys joined by `.` (any key without a dot; everything else is dropped);
+  - for JSON-RPC, XML-RPC, SOAP or WebDAV services, `inputs` placed inside a fixed JSON body or an `xml` document, and fixed `headers`;
+  - optionally `cacheSeconds`, per-group data `filters`, and `people`, for answers that name people (who sees whose names is set per group).
+  - This shape needs Calomir 1.1.0-alpha.15: set `"requires": { "calomir": "1.1.0-alpha.15" }`. Calomir's [docs/widgets.md](https://github.com/Shalar/Calomir/blob/main/docs/widgets.md) has every detail.
 - **`ui`:** the widget's frame on Home.
   - `entry`: the page.
   - `minHeight`: the height in pixels it starts at, before it reports its own.
   - `width` (optional): the room it would like: `"normal"` (one column, the default), `"wide"` (two) or `"full"` (the whole row, for a month grid or a row of posters). Home fits as many columns as the screen allows and caps the width at those, so a phone always has one column.
   - `widthBy` (optional): a width per option of one `enum` setting, e.g. `{ "setting": "view", "widths": { "month": "full", "list": "normal" } }`; other options use `width`.
   - `maxHeight` (optional, 120–4000 pixels): where it stops growing. Taller content scrolls inside the widget on desktops and tablets, and folds behind **Show more** on phones.
-  - Admins can override the width and maximum height per widget. `width`, `widthBy` and `maxHeight` need Calomir 1.1.0-alpha.14 (set `requires` to match); older manifests' `"wide": true` still means full width.
+  - Admins can override the width and maximum height per widget. `width`, `widthBy` and `maxHeight` need Calomir 1.1.0-alpha.14 (set `requires` to match).
 
 Calomir's [docs/widgets.md](https://github.com/Shalar/Calomir/blob/main/docs/widgets.md) is the full reference, including sign-in sessions, response formats (feeds, XML, metrics, images, status checks), data filters and people views.
 
