@@ -118,7 +118,7 @@ Calomir adds the secret to the request itself, sends it only to the addresses th
 
 - **Sandboxed:** an `<iframe sandbox="allow-scripts">`, so it has no cookies and no access to the page around it.
 - **Content Security Policy:**
-  - no network at all (`connect-src 'none'`, and WebRTC blocked where browsers enforce it): data comes only through `host.call()`, and media only through `<img>`, `<video>` and `<audio>` loading the addresses Calomir gives it (hls.js gets its bytes through Calomir's page, via `host.play()`);
+  - no network at all (`connect-src 'none'`, WebRTC removed, its frame can't navigate off Calomir, and no connection hints, `<link rel="preconnect">` or `rel="dns-prefetch"`, or `<iframe srcdoc>`: a package with them isn't installed): data comes only through `host.call()`, and media only through `<img>`, `<video>` and `<audio>` loading the addresses Calomir gives it (hls.js gets its bytes through Calomir's page, via `host.play()`);
   - no inline scripts;
   - scripts, styles, images and fonts load only from the package itself, plus `data:` images; cameras, video and music only from Calomir's media addresses.
 
