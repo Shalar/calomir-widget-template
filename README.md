@@ -32,7 +32,7 @@ The preview's links switch between dark and light, German, and read-only (as for
   "sdk": 1,
   "id": "greeting",
   "version": "1.0.0",
-  "requires": { "calomir": "1.1.0-alpha.4" },
+  "requires": { "calomir": "1.1.0-alpha.17" },
   "title": "Greeting",
   "description": "What it shows; admins read this before installing.",
   "services": {},
@@ -70,7 +70,7 @@ The preview's links switch between dark and light, German, and read-only (as for
   - the response `fields` to keep, as the answer's keys joined by `.` (any key without a dot; everything else is dropped);
   - for JSON-RPC, XML-RPC, SOAP or WebDAV services, `inputs` placed inside a fixed JSON body or an `xml` document, and fixed `headers`;
   - optionally `cacheSeconds`, per-group data `filters`, and `people`, for answers that name people (who sees whose names is set per group).
-  - a camera: `"format": "media"` (Calomir 1.1.0-alpha.16) makes the call answer with an address for an `<img src>` that shows the camera live (an MJPEG stream, or a camera giving single images), relayed by Calomir with only image frames, at most `maxFps` a second. Ask for a new address every 10 minutes or so.
+  - media: `"format": "media"` makes the call answer with an address, never the data: a `"camera"` (MJPEG or single images, for an `<img src>`), a `"video"` or `"audio"` file (with seeking), `"hls"`, or `"live"` fragmented MP4 (go2rtc, Frigate). Calomir relays it checked by its bytes, for as long as the viewer may watch; play it with `host.play(element, address)` (SDK 1.5.0). An optional `"scope"` limits the item a call names to ones the viewer's own listing holds. Needs Calomir 1.1.0-alpha.17 (cameras alone: alpha.16).
   - Field names with a dot inside a key are written `a\.b`.
   - This shape needs Calomir 1.1.0-alpha.15: set `"requires": { "calomir": "1.1.0-alpha.15" }`. Calomir's [docs/widgets.md](https://github.com/Shalar/Calomir/blob/main/docs/widgets.md) has every detail.
 - **`streams`** (optional, Calomir 1.1.0-alpha.16, SDK 1.4.0): live updates for services that push changes over a WebSocket or server-sent events. Calomir keeps the connection, tells the widget only that some of its read actions changed (`host.live(stream, service, listener)`), and the widget calls them again. Keep a slow poll as a fallback.
@@ -118,9 +118,9 @@ Calomir adds the secret to the request itself, sends it only to the addresses th
 
 - **Sandboxed:** an `<iframe sandbox="allow-scripts">`, so it has no cookies and no access to the page around it.
 - **Content Security Policy:**
-  - no network at all (`connect-src 'none'`), so all data comes through `host.call()`;
+  - no network at all (`connect-src 'none'`, and WebRTC blocked where browsers enforce it): data comes only through `host.call()`, and media only through `<img>`, `<video>` and `<audio>` loading the addresses Calomir gives it (hls.js gets its bytes through Calomir's page, via `host.play()`);
   - no inline scripts;
-  - scripts, styles, images and fonts load only from the package itself, plus `data:` images.
+  - scripts, styles, images and fonts load only from the package itself, plus `data:` images; cameras, video and music only from Calomir's media addresses.
 
   Vite's module-preload polyfill is an inline script, so it's turned off in `vite.config.ts`.
 - **Package:**
@@ -132,6 +132,8 @@ Calomir adds the secret to the request itself, sends it only to the addresses th
 - **Building the page:** use DOM methods and `textContent`, never HTML strings, for anything that comes from settings or services.
 - **Read-only:** `host.init.readonly` is `true` whenever the viewer may not change data. That's always the case for signed-out visitors and for groups without write access, and for everyone if your manifest has no `write` actions. Show controls that change data only when it's `false`; Calomir refuses those calls anyway.
 - **Language:** `host.init.locale` is the viewer's language. `ui/strings.ts` shows one way to translate.
+- **Live updates:** `host.live(stream, service, () => refresh())` (SDK 1.4.0) calls you when a manifest `stream` says its actions changed; call them again then, and keep a slow poll as a fallback. In the dev host, the **Send a live change** button plays the service.
+- **Media:** `const stop = await host.play(element, address)` (SDK 1.5.0) plays what a media call answered in an `<audio>` or `<video>`; for HLS, `host.play(element, address, { hls: true, loadHls: () => import("hls.js") })` uses native playback where the browser has it, and hls.js (installed in your widget, loaded only then) elsewhere. A camera's address goes in an `<img src>`.
 - **Room:** `host.onSize(({ width, band }) => …)` (SDK 1.3.0) reports the frame's size now and whenever it changes. `band` is `"narrow"` (one column, and always on a phone), `"medium"` (from 560px) or `"wide"` (from 960px): lay out for the room you get, e.g. a list when narrow and a grid when wide. `ui/main.ts` sets it as `data-band` for the styles. In the dev host, try `?width=360` or `?width=1200`.
 
 ## Installing it in Calomir
